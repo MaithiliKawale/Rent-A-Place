@@ -34,15 +34,19 @@ const Profile = () => {
     handleSubmit,
     formState: { errors },
     setValue,
-  } = useForm({ resolver: zodResolver(ProfileSchema) });
+  } = useForm({
+    resolver: zodResolver(ProfileSchema),
+  });
 
-  if (data) {
-    setValue("phone", data.phone);
-    setValue("address", data.address);
-    setValue("city", data.city);
-    setValue("zip", data.zip);
-    setValue("state", data.state);
-  }
+  React.useEffect(() => {
+    if (data) {
+      setValue("phone", data.phone || "");
+      setValue("address", data.address || "");
+      setValue("city", data.city || "");
+      setValue("zip", data.zip || "");
+      setValue("state", data.state || "");
+    }
+  }, [data, setValue]);
 
   const {
     register: registerChangePassword,
@@ -50,28 +54,34 @@ const Profile = () => {
     formState: { errors: errorsChangePassword },
   } = useForm({ resolver: zodResolver(ChangePasswordSchema) });
 
-  const updateProfile = useMutation((data) => {
-    return api.put("users/profile", data);
+  const updateProfile = useMutation((profileData) => {
+    console.log("Submitting profile update:", profileData);
+    return api.put("users/profile", profileData);
+  }, {
+    onSuccess: (response) => {
+      console.log("Profile update success. Server returned:", response.data);
+      refetch();
+    },
+    onError: (error) => {
+      console.error("Profile update error:", error);
+    }
   });
 
-  const changePassword = useMutation((data) => {
+  const changePassword = useMutation((passData) => {
     return api
-      .put("users/change-password", data)
+      .put("users/change-password", passData)
       .then((res) => res.data)
       .catch((err) => {
-        alert(err.response.data.message);
+        throw new Error(err.response?.data?.message || "Password change failed");
       });
   });
 
-  const onSubmit = (data) => {
-    updateProfile.mutate(data);
-    refetch();
+  const onSubmit = (formData) => {
+    updateProfile.mutate(formData);
   };
 
-  const onChangePassword = (data) => {
-    changePassword
-      .mutate(data)
-      
+  const onChangePassword = (formData) => {
+    changePassword.mutate(formData);
   };
 
   console.log(changePassword);

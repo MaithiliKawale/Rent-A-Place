@@ -35,7 +35,8 @@ public class SecurityConfig {
                         "/webjars/**",
                         "/swagger-resources/",
                         "/swagger-ui/**",
-                        "/v3/api-docs/**"
+                        "/v3/api-docs/**",
+                        "/h2-console/**"
         };
 
         @Bean
@@ -43,6 +44,7 @@ public class SecurityConfig {
 
                 return httpSecurity
                                 .csrf(AbstractHttpConfigurer::disable)
+                                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
                                 .cors(
                                                 cors -> cors.configurationSource(
                                                                 request -> {

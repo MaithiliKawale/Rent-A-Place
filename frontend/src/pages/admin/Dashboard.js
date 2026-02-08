@@ -78,7 +78,7 @@ const Dashboard = () => {
                         <td>{property.title}</td>
                         <td>{property.price}</td>
                         <td>
-                          <Badge variant="primary">
+                          <Badge bg="primary">
                             {property.status}
                           </Badge>
                         </td>
@@ -114,16 +114,22 @@ const Dashboard = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {offers?.data.map((offer, index) => (
-                    <tr key={offer.id}>
-                      <td>{offer.id}</td>
-                      <td>{offer.property.title}</td>
-                      <td>{offer.price}</td>
-                      <td>
-                      <Badge bg={offer.status === "PENDING" ? "warning" : offer.status === "APPROVED" ? "success" : "danger"}>{offer.status}</Badge>
-                      </td>
+                  {offersLoading ? (
+                    <tr>
+                      <td colSpan="4">Loading...</td>
                     </tr>
-                  ))}
+                  ) : (
+                    offers?.data.map((offer, index) => (
+                      <tr key={offer.id}>
+                        <td>{offer.id}</td>
+                        <td>{offer.property?.title || 'N/A'}</td>
+                        <td>{offer.price}</td>
+                        <td>
+                          <Badge bg={offer.status === "PENDING" ? "warning" : offer.status === "APPROVED" ? "success" : "danger"}>{offer.status}</Badge>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </Table>
             </Card.Body>
@@ -166,7 +172,7 @@ const Dashboard = () => {
                         <td>{user.name}</td>
                         <td>{user.email}</td>
                         <td>
-                          <Badge variant={user.status === "ACTIVE" ? "success" : "danger"}>
+                          <Badge bg={user.status === "ACTIVE" ? "success" : "danger"}>
                             {user.status}
                           </Badge>
                         </td>

@@ -16,7 +16,7 @@ const Properties = () => {
       <h2>Properties</h2>
       <Row>
         <Col>
-          <Form 
+          <Form
             className="d-flex gap-2"
             onSubmit={(e) => {
               e.preventDefault();
@@ -36,9 +36,9 @@ const Properties = () => {
               </Form.Text>
             </Form.Group>
             <Form.Group className="mb-3" controlId="Button">
-            <Button variant="primary" type="submit">
-              Search
-            </Button>
+              <Button variant="primary" type="submit">
+                Search
+              </Button>
             </Form.Group>
           </Form>
         </Col>
@@ -77,12 +77,16 @@ const Properties = () => {
                     <td>{property.subCategory}</td>
                     <td>{property.numberOfRoom} Room(s)</td>
                     <td>
-                      <Image
-                        src={property.pictures[0]}
-                        alt={property.title}
-                        width="100"
-                        className="img-fluid rounded"
-                      />
+                      {property.pictures && property.pictures.length > 0 ? (
+                        <Image
+                          src={property.pictures[0]}
+                          alt={property.title}
+                          width="100"
+                          className="img-fluid rounded"
+                        />
+                      ) : (
+                        <span>No Image</span>
+                      )}
                     </td>
                     <td className="text-end">{formatMoney(property.price)}</td>
                     <td>

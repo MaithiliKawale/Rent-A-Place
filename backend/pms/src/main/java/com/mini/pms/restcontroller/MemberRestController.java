@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.security.Principal;
 
+import com.mini.pms.restcontroller.request.MemberRequest;
+
 @RestController
 @RequestMapping("api/v1/users")
 @RequiredArgsConstructor
@@ -28,15 +30,17 @@ public class MemberRestController {
         Member member = authService.getAuthenticatedUser();
         return Util.mapObj(member, MemberResponse.class);
 
-     }
-     @PutMapping("/profile")
-     public Member updateProfile(@RequestBody Member member) {
-         Member m = authService.getAuthenticatedUser();
-         return memberService.update(m.getId(), member);
-     }
+    }
 
-     @PutMapping("/change-password")
-        public String changePassword(@RequestBody ChangePasswordRequest passwordRequest, Principal principal) {
-            return memberService.changeMyPassword(passwordRequest, principal.getName());
-        }
+    @PutMapping("/profile")
+    public MemberResponse updateProfile(@RequestBody MemberRequest member) {
+        Member m = authService.getAuthenticatedUser();
+        Member updatedMember = memberService.update(m.getId(), member);
+        return Util.mapObj(updatedMember, MemberResponse.class);
+    }
+
+    @PutMapping("/change-password")
+    public String changePassword(@RequestBody ChangePasswordRequest passwordRequest, Principal principal) {
+        return memberService.changeMyPassword(passwordRequest, principal.getName());
+    }
 }

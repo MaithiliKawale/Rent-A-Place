@@ -7,6 +7,7 @@ import com.mini.pms.repo.MemberRepo;
 import com.mini.pms.repo.PasswordResetTokenRepo;
 import com.mini.pms.restcontroller.request.ChangePasswordRequest;
 import com.mini.pms.restcontroller.request.ForgotPasswordRequest;
+import com.mini.pms.restcontroller.request.MemberRequest;
 import com.mini.pms.service.MemberService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -53,19 +54,24 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public Member update(Long id, Member member) {
+    public Member update(Long id, MemberRequest member) {
         Member m = memberRepo
                 .findById(id)
                 .orElseThrow(() -> new PlatformException("Not found", HttpStatus.NOT_FOUND));
 
-        m.setPhone(member.getPhone());
-        m.setAddress(member.getAddress());
-        m.setCity(member.getCity());
-        m.setState(member.getState());
-        m.setZip(member.getZip());
+        if (org.springframework.util.StringUtils.hasText(member.getPhone()))
+            m.setPhone(member.getPhone());
+        if (org.springframework.util.StringUtils.hasText(member.getAddress()))
+            m.setAddress(member.getAddress());
+        if (org.springframework.util.StringUtils.hasText(member.getCity()))
+            m.setCity(member.getCity());
+        if (org.springframework.util.StringUtils.hasText(member.getState()))
+            m.setState(member.getState());
+        if (org.springframework.util.StringUtils.hasText(member.getZip()))
+            m.setZip(member.getZip());
 
-        return  memberRepo.save(m);
-
+        System.out.println("DEBUG: Updated member " + id + " details.");
+        return memberRepo.save(m);
     }
 
     @Override
@@ -78,7 +84,7 @@ public class MemberServiceImpl implements MemberService {
             throw new PlatformException("Invalid or expired token", HttpStatus.BAD_REQUEST);
         }
 
-         // change password
+        // change password
         Member member = getUserByPasswordResetToken(changePasswordRequest.getToken())
                 .orElseThrow(() -> new PlatformException("Not found", HttpStatus.NOT_FOUND));
         member.setPassword(bCryptPasswordEncoder.encode(changePasswordRequest.getNewPassword()));
@@ -111,9 +117,8 @@ public class MemberServiceImpl implements MemberService {
 
         String content = "To reset your password, click the link below:\n" + resetPasswordUrl + "?token=" + token;
 
-
         emailService.sendSimpleMail("PMS Reset Password", content, member.getEmail());
-       // send email to reset password
+        // send email to reset password
         return "Reset password link sent to your email :" + member.getEmail();
     }
 
@@ -133,8 +138,8 @@ public class MemberServiceImpl implements MemberService {
         PasswordResetToken myToken = new PasswordResetToken();
         myToken.setToken(token);
         myToken.setUser(user);
-//        set expiry date in 1 hour
-        myToken.setExpiryDate( new Date(System.currentTimeMillis() + 3600000));
+        // set expiry date in 1 hour
+        myToken.setExpiryDate(new Date(System.currentTimeMillis() + 3600000));
         passwordTokenRepository.save(myToken);
     }
 
@@ -143,7 +148,7 @@ public class MemberServiceImpl implements MemberService {
 
         return !isTokenFound(passToken) ? "invalidToken"
                 : isTokenExpired(passToken) ? "expired"
-                : null;
+                        : null;
     }
 
     private boolean isTokenFound(PasswordResetToken passToken) {
